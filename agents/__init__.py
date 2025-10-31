@@ -2,6 +2,8 @@ from typing import Type, cast
 
 from dotenv import load_dotenv
 
+from agents.hardcoded_ls import HardcodedLS
+
 from .agent import Agent, Playback
 from .recorder import Recorder
 from .swarm import Swarm
@@ -27,6 +29,8 @@ for rec in Recorder.list():
 
 # update the agent dictionary to include subclasses of LLM class
 AVAILABLE_AGENTS["reasoningagent"] = ReasoningAgent
+AVAILABLE_AGENTS["hardcodedls"] = HardcodedLS
+
 
 __all__ = [
     "Swarm",
@@ -46,4 +50,5 @@ __all__ = [
     "Recorder",
     "Playback",
     "AVAILABLE_AGENTS",
+    "HardcodedLS",
 ]
