@@ -79,13 +79,7 @@ class Agent(ABC):
             not self.is_done(self.frames, self.frames[-1])
             and self.action_counter <= self.MAX_ACTIONS
         ):
-            action = self.choose_action(self.frames, self.frames[-1])
-            if frame := self.take_action(action):
-                self.append_frame(frame)
-                logger.info(
-                    f"{self.game_id} - {action.name}: count {self.action_counter}, score {frame.score}, avg fps {self.fps})"
-                )
-            self.action_counter += 1
+            self.perform_next_step()
 
         self.cleanup()
 
@@ -197,6 +191,20 @@ class Agent(ABC):
                 )
             if hasattr(self, "_session"):
                 self._session.close()
+
+
+    def perform_action(self, action: GameAction) -> None:
+        if frame := self.take_action(action):
+            self.append_frame(frame)
+            logger.info(
+                f"{self.game_id} - {action.name}: count {self.action_counter}, score {frame.score}, avg fps {self.fps})"
+            )
+        self.action_counter += 1 
+
+    @abstractmethod
+    def perform_next_step(self) -> None:
+        action  = self.choose_action(self.frames, self.frames[-1])
+        self.perform_action(action)
 
     @abstractmethod
     def is_done(self, frames: list[FrameData], latest_frame: FrameData) -> bool:

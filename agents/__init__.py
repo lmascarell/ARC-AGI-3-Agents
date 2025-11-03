@@ -2,6 +2,7 @@ from typing import Type, cast
 
 from dotenv import load_dotenv
 
+from agents.hardcoded_bfs import HardcodedBFS
 from agents.hardcoded_ls import HardcodedLS
 
 from .agent import Agent, Playback
@@ -30,6 +31,7 @@ for rec in Recorder.list():
 # update the agent dictionary to include subclasses of LLM class
 AVAILABLE_AGENTS["reasoningagent"] = ReasoningAgent
 AVAILABLE_AGENTS["hardcodedls"] = HardcodedLS
+AVAILABLE_AGENTS["hardcodedbfs"] = HardcodedBFS
 
 
 __all__ = [
@@ -51,4 +53,5 @@ __all__ = [
     "Playback",
     "AVAILABLE_AGENTS",
     "HardcodedLS",
+    "HardcodedBFS",
 ]
