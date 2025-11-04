@@ -28,43 +28,63 @@ class Pixel:
 class HardcodedFT(Agent):
     """An agent that always selects actions at random."""
 
-    MAX_ACTIONS = 60
+    MAX_ACTIONS = 100
     ZONE_SIZE = 16
     GRID_SIZE = 64
 
     DATA = {
         "0": {
             "targets": [Pixel(24,30)],
-            "size_px": 4
+            "px_scale": 4
         },
         "1": {
             "targets": [Pixel(24,30)],
-            "size_px": 4
+            "px_scale": 4
         },
         "2": {
             "targets": [Pixel(20,32), Pixel(36,32)],
-            "size_px": 2
+            "px_scale": 2
         },
         "3": {
             "targets": [Pixel(28,23), Pixel(20,39), Pixel(36,39)],
-            "size_px": 2
+            "px_scale": 2
         },
         "4": {
             "targets": [Pixel(20,31), Pixel(36,31)], 
-            "size_px": 2
-        }
+            "px_scale": 2
+        },
+        "5": {
+            "targets": [Pixel(24,19), Pixel(16,35), Pixel(32,27), Pixel(32,43)],
+            "px_scale": 2
+        },
+        "6": {
+            "targets": [Pixel(14,18), Pixel(38,18), Pixel(26,54)], 
+            "px_scale": 3
+        },
+        "7": {
+            "targets": [Pixel(21,19), Pixel(13,27), Pixel(21,43), Pixel(45,27)],
+            "px_scale": 2
+        },
+        "8": {
+            "targets": [Pixel(29,23), Pixel(29,39), Pixel(13,39), Pixel(45,39)],
+            "px_scale": 2
+        },
+        "9": {
+            "targets": [Pixel(17,31), Pixel(25, 39), Pixel(41,31)],
+            "px_scale": 2
+        },
     }
 
     def __init__(self, *args: Any, **kwargs: Any) -> None:
         self.hardcoded_targets = {level: deque(lv_data["targets"]) for level, lv_data in self.DATA.items()}
-        self.hardcoded_pixels = {level: lv_data["size_px"] for level, lv_data in self.DATA.items()}
+        self.hardcoded_pixels = {level: lv_data["px_scale"] for level, lv_data in self.DATA.items()}
         self.curr_level = -1
 
         super().__init__(*args, **kwargs)
         seed = int(time.time() * 1000000) + hash(self.game_id) % 1000000
         random.seed(seed)
 
-    def get_size_px(self) -> int:
+    def get_px_scale(self) -> int:
         return self.hardcoded_pixels.get(str(self.curr_level), 4)
     
     def get_targets(self) -> deque:
@@ -74,7 +94,10 @@ class HardcodedFT(Agent):
         lv_targets = self.get_targets()
         if lv_targets:
             next_target = lv_targets.popleft()
-            lv_targets.append(next_target)
+
+            # appending the target again allows us to revisit the same target again in case 
+            # the paint constraints are no longer met after painting the surroundings of another target.
+            lv_targets.append(next_target) 
             return next_target
         return None
 
@@ -221,23 +244,20 @@ class HardcodedFT(Agent):
         return snapshot
 
     def _paint_area(self, ref: Pixel, grid: List[List[int]]) -> List[GameAction]:
-        size_px = self.get_size_px()
+        px_scale = self.get_px_scale()
         directions = [
-            (-1 * size_px,  0),  # up
-            ( 1 * size_px,  0),  # down
-            ( 0, -1 * size_px),  # left
-            ( 0,  1 * size_px),  # right
-            (-1 * size_px, -1 * size_px),  # up-left
-            (-1 * size_px,  1 * size_px),  # up-right
-            ( 1 * size_px, -1 * size_px),  # down-left
-            ( 1 * size_px,  1 * size_px)   # down-right
+            (-1 * px_scale,  0),  # up
+            ( 1 * px_scale,  0),  # down
+            ( 0, -1 * px_scale),  # left
+            ( 0,  1 * px_scale),  # right
+            (-1 * px_scale, -1 * px_scale),  # up-left
+            (-1 * px_scale,  1 * px_scale),  # up-right
+            ( 1 * px_scale, -1 * px_scale),  # down-left
+            ( 1 * px_scale,  1 * px_scale)   # down-right
         ]
 
         templates = [Pixel(ref.x + x, ref.y + y) for x, y in directions if 0 <= ref.x + x < self.GRID_SIZE and 0 <= ref.y + y < self.GRID_SIZE]
         targets = [Pixel(ref.x + (x*3), ref.y + (y*3)) for x, y in directions if 0 <= ref.x + (x*3) < self.GRID_SIZE and 0 <= ref.y + (y*3) < self.GRID_SIZE]
-
-        logger.info(f"Templates: {[ (t.x, t.y) for t in templates ]}")
-        logger.info(f"Targets: {[ (t.x, t.y) for t in targets ]}")
 
         actions = []
         for template, target in zip(templates, targets):
@@ -260,12 +280,10 @@ class HardcodedFT(Agent):
                 logger.info(f"Painting at ({action_to_perform.action_data}) from template color {ref.color} to target color {target.color}")
                 action_to_perform.reasoning = {
                     "desired_action": f"{action_to_perform.value}",
-                    "my_reason": f"We need to paint at ({action_to_perform.action_data.x},{action_to_perform.action_data.y}) ^^",
+                    "my_reason": f"We need to paint ({action_to_perform.action_data.x},{action_to_perform.action_data.y}) ^_^",
                 }
                 actions.append(action_to_perform)
 
-        for action in actions:
-            logger.info(f"Action to perform: {action.value} at ({action.action_data.x},{action.action_data.y})")
         return actions
 
     def _choose_actions(self, frames: list[FrameData], latest_frame: FrameData) -> List[GameAction]:
@@ -281,7 +299,6 @@ class HardcodedFT(Agent):
                 # generate and save grid image for debugging
                 self.generate_grid_image_with_zone(grid=latest_frame.frame[-1], level=latest_frame.score)
 
-            
             if self.hardcoded_targets.get(str(latest_frame.score)):
                 next_target = self.next_target()
                 if next_target:
