@@ -272,6 +272,11 @@ class HardcodedFT(Agent):
                 #        "y": target.y,
                 #    }
                 #)
+
+                # this is very hacky... T_T
+                # enum members are singletons, so I can't just modify action.action_data directly
+                # there is no problem if we would execute one action at a time, 
+                # but if we create multiple actions, so they all share the same action_data reference. 
                 action_to_perform = self._create_action_data_snapshot(
                     GameAction.ACTION6, 
                     target.x, 
