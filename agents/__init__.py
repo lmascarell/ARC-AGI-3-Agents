@@ -4,6 +4,8 @@ from dotenv import load_dotenv
 
 from agents.hardcoded_bfs import HardcodedBFS
 from agents.hardcoded_ls import HardcodedLS
+from agents.hardcoded_bfs import HardcodedBFS
+from agents.hardcoded_ft09 import HardcodedFT
 
 from .agent import Agent, Playback
 from .recorder import Recorder
@@ -32,6 +34,7 @@ for rec in Recorder.list():
 AVAILABLE_AGENTS["reasoningagent"] = ReasoningAgent
 AVAILABLE_AGENTS["hardcodedls"] = HardcodedLS
 AVAILABLE_AGENTS["hardcodedbfs"] = HardcodedBFS
+AVAILABLE_AGENTS["hardcodedft09"] = HardcodedFT
 
 
 __all__ = [
@@ -54,4 +57,5 @@ __all__ = [
     "AVAILABLE_AGENTS",
     "HardcodedLS",
     "HardcodedBFS",
+    "HardcodedFT",
 ]
